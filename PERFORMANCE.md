@@ -58,7 +58,7 @@ Logging accounted for ~7% of total allocations — primarily short-lived objects
 
 ---
 
-### Run 4 — HikariCP Tuning, Pool Size 8 (Apr 15)
+### Run 3 — HikariCP Tuning, Pool Size 8 (Apr 15)
 
 | Metric | Value |
 |--------|-------|
@@ -69,7 +69,7 @@ Logging accounted for ~7% of total allocations — primarily short-lived objects
 | P99 enqueue | 255ms |
 | P99 dequeue | 256ms |
 
-![Run 3](assets/load-test-run-2.png)
+![Run 3](assets/load-test-run-3.png)
 
 **Root cause identified:** Under load, CPU saturation on the e2-micro (shared-core) caused a death spiral — TLS handshakes with PostgreSQL were taking 500ms+, and HikariCP's default dynamic pool scaling was attempting to create new connections exactly when the CPU was most throttled.
 
@@ -93,7 +93,7 @@ Logging accounted for ~7% of total allocations — primarily short-lived objects
 | P99 enqueue | 245ms |
 | P99 dequeue | 246ms |
 
-![Run 4](assets/load-test-run-3.png)
+![Run 4](assets/load-test-run-4.png)
 
 **Rationale:** With 8 pool connections, each backed by a dedicated thread, the Linux scheduler on the single-core VM was paying increasing context-switching overhead. Reducing to 6 lets the CPU spend more time executing request logic and less time swapping between competing database workers.
 
@@ -113,4 +113,4 @@ Logging accounted for ~7% of total allocations — primarily short-lived objects
 | 3 | Apr 15 | HikariCP pool=8 | 24,900 | 421 | 247ms |
 | 4 | Apr 17 | HikariCP pool=6 | 33,600 | 426 | 222ms |
 
-From Run 1 to Run 4: **+296% throughput, -57% P95 latency**. Zero HTTP failures across all runs.
+From Run 1 to Run 4: **+294% throughput (8,532 → 33,624 requests), -56% P95 latency**. Zero HTTP failures across all runs.

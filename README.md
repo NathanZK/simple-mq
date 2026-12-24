@@ -520,7 +520,7 @@ A k6 load test was run against the production VM via Grafana Cloud k6 — 10 VUs
 
 ### Findings
 
-The service handled all requests without errors across both runs. From baseline to latest: **+296% throughput, −57% P95 latency**.
+The service handled all requests without errors across both runs. From baseline to latest: **+294% throughput (8,532 → 33,624 requests), −56% P95 latency**.
 
 Optimizations applied across runs:
 
